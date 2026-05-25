@@ -1,0 +1,33 @@
+{
+  "name": "photosystem-ii-simulation",
+  "version": "1.1.0",
+  "description": "光合系统II水裂解放氧模拟 - 类囊体膜能量化与Kok循环耦合系统",
+  "main": "server.js",
+  "scripts": {
+    "start": "NODE_ENV=production node server.js",
+    "dev": "NODE_ENV=development LOG_LEVEL=debug node server.js",
+    "test": "node test_coupled.js",
+    "test:basic": "node run_tests.js",
+    "lint": "node --check server.js && node --check public/app.js"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "keywords": [
+    "photosynthesis",
+    "photosystem-ii",
+    "simulation",
+    "biology",
+    "kok-cycle",
+    "thylakoid",
+    "membrane-energization",
+    "proton-gradient",
+    "electron-transport"
+  ],
+  "author": "Educational Simulation Project",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}

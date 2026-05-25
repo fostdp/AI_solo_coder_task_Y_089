@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>光合系统II水裂解放氧模拟</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌿 光合系统II水裂解放氧模拟</h1>
+      <p class="subtitle">Photosystem II Water Splitting Simulation</p>
+    </header>
+
+    <div class="main-content">
+      <div class="canvas-section">
+        <canvas id="simCanvas" width="900" height="600"></canvas>
+        <div class="canvas-overlay">
+          <div id="stateInfo" class="state-info">
+            <span class="label">锰簇状态:</span>
+            <span id="kokState" class="state-value">S₀</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="panel-section">
+          <h2>⚙️ 参数控制</h2>
+          <div class="control-group">
+            <label>
+              <span>光照强度</span>
+              <span id="lightValue">50%</span>
+            </label>
+            <input type="range" id="lightSlider" min="0" max="100" value="50">
+            <div class="slider-hint">低 → 高</div>
+          </div>
+          <div class="control-group">
+            <label>
+              <span>质子梯度<span class="dynamic-tag">动态</span></span>
+              <span id="gradientValue">0%</span>
+            </label>
+            <input type="range" id="gradientSlider" min="0" max="100" value="0" disabled>
+            <div class="slider-hint">由电子传递驱动</div>
+          </div>
+          <div class="button-group">
+            <button id="startBtn" class="btn btn-primary">▶ 开始模拟</button>
+            <button id="pauseBtn" class="btn btn-secondary">⏸ 暂停</button>
+            <button id="resetBtn" class="btn btn-danger">🔄 重置</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>📊 实时数据</h2>
+          <div class="data-grid">
+            <div class="data-item">
+              <span class="data-label">循环次数</span>
+              <span id="cycleCount" class="data-value">0</span>
+            </div>
+            <div class="data-item">
+              <span class="data-label">氧气产量</span>
+              <span id="oxygenCount" class="data-value">0</span>
+            </div>
+            <div class="data-item">
+              <span class="data-label">电子传递</span>
+              <span id="electronFlow" class="data-value">0</span>
+            </div>
+            <div class="data-item">
+              <span class="data-label">ATP合成</span>
+              <span id="atpCount" class="data-value">0</span>
+            </div>
+            <div class="data-item">
+              <span class="data-label">质子泵送</span>
+              <span id="protonsPumped" class="data-value">0</span>
+            </div>
+            <div class="data-item efficiency">
+              <span class="data-label">系统效率</span>
+              <span id="efficiency" class="data-value">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>⚡ 膜能量化状态</h2>
+          <div class="energy-status">
+            <div class="energy-row">
+              <span class="energy-label">膜电位 (ΔΨ)</span>
+              <div class="energy-bar-wrapper">
+                <div class="energy-bar membrane-potential">
+                  <div id="membranePotentialBar" class="energy-bar-fill" style="width: 0%"></div>
+                </div>
+                <span id="membranePotentialValue" class="energy-value">0.00</span>
+              </div>
+            </div>
+            <div class="energy-row">
+              <span class="energy-label">腔 pH</span>
+              <span id="lumenPH" class="energy-value neutral">7.00</span>
+            </div>
+            <div class="energy-row">
+              <span class="energy-label">基质 pH</span>
+              <span id="stromaPH" class="energy-value neutral">7.50</span>
+            </div>
+            <div class="energy-row">
+              <span class="energy-label">ATP合酶活性</span>
+              <div class="energy-bar-wrapper">
+                <div class="energy-bar atp-activity">
+                  <div id="atpActivityBar" class="energy-bar-fill" style="width: 0%"></div>
+                </div>
+                <span id="atpActivityValue" class="energy-value">0%</span>
+              </div>
+            </div>
+            <div class="energy-row">
+              <span class="energy-label">能量守恒率</span>
+              <span id="energyConservation" class="energy-value">0.00%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h2>🔬 Kok循环状态</h2>
+          <div class="kok-cycle">
+            <div class="kok-state" data-state="0">S₀</div>
+            <div class="kok-arrow">→</div>
+            <div class="kok-state" data-state="1">S₁</div>
+            <div class="kok-arrow">→</div>
+            <div class="kok-state" data-state="2">S₂</div>
+            <div class="kok-arrow">→</div>
+            <div class="kok-state" data-state="3">S₃</div>
+            <div class="kok-arrow">→</div>
+            <div class="kok-state" data-state="4">S₄</div>
+            <div class="kok-arrow">→</div>
+            <div class="kok-state" data-state="0">S₀</div>
+          </div>
+          <p class="kok-desc">每次光照驱动锰簇从S₀→S₄，在S₄态释放O₂并回到S₀</p>
+        </div>
+
+        <div class="panel-section">
+          <h2>💡 操作提示</h2>
+          <ul class="tips">
+            <li>调节光照强度加速电子传递</li>
+            <li>适当的质子梯度提高产氧效率</li>
+            <li>平衡光照与质子梯度获得高分</li>
+            <li>每次完整循环产生1分子O₂</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="history-section">
+      <h2>📜 催化循环记录</h2>
+      <div class="history-controls">
+        <button id="loadRecordsBtn" class="btn btn-secondary">加载记录</button>
+        <button id="clearRecordsBtn" class="btn btn-danger">清空记录</button>
+      </div>
+      <div id="recordsContainer" class="records-container">
+        <p class="no-records">暂无记录，开始模拟后数据将自动保存</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
